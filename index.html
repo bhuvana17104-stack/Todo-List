@@ -1,0 +1,195 @@
+﻿<style>
+    body {
+/*        font-family: Arial, sans-serif;
+*/        background-color: antiquewhite;
+    }
+
+    button {
+        border-radius: 5px;
+        margin-left: 10px;
+        background-color: darkseagreen;
+        color: black;
+        width: 100px;
+        height: 20px;
+    }
+
+    ol {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    li {
+        width: 400px;
+        margin: 10px;
+        padding: 5px;
+        background-color: navajowhite;
+        color: black;
+        border: solid;
+        border-width: 1px;
+        border-color: black;
+        border-radius: 10px;
+
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        /* spacing between text,checkbox,dlt button*/
+    }
+ 
+    li button 
+    {
+       /* pushes button to extreme right*/
+        margin-left: auto;
+    }
+    button:hover {
+        background-color: seagreen;
+        color: white;
+    }
+        li:hover {
+            transform: scale(1.02);
+            transition: 0.2s;
+        }
+
+    input[type="checkbox"] 
+    {
+        width: 18px;
+        height: 14px;
+        cursor: pointer;
+    }
+
+    input {
+        margin-right: 10px;
+        border-radius: 5px;
+        width: 600px;
+        margin-left: 10px;
+        background-color: floralwhite;
+        color: black;
+    }
+
+    img{
+        position: absolute;
+        top: 10px;
+        left: 1300px;
+        width: 200px;
+    }
+</style>
+
+<h1 style="text-align:center"> ~  To Do List  ~  </h1>
+
+<input id="input" placeholder=" Add your to-do list">
+<button onclick="add()" on> Add </button>
+
+<img src="todolist2.png" alt="Pencil" /> 
+
+<ol id="list-container">   </ol>
+
+<script>
+
+    //Selecting ordered list
+    var ol = document.getElementById("list-container")
+    var input = document.getElementById("input")    
+
+    function add() {
+        if (input.value.trim() === "") return; // prevents empty
+
+        //creating element <li> </li> <input> Checkbox </input> 
+        var listitem = document.createElement("li")
+        var checkbox = document.createElement("input")
+        checkbox.type = "checkbox"
+
+        // <span> Exercise,drink water </span>
+        var span = document.createElement("span")
+        span.textContent = input.value
+
+        // <button> Delete </button>
+        var delbtn = document.createElement("button")
+        delbtn.textContent = "Delete"
+
+        checkbox.onclick = function ()
+        {
+            if (checkbox.checked) {
+                listitem.style.textDecoration = "line-through"
+                checkbox.setAttribute("checked", "true");
+            }
+            else {
+                listitem.style.textDecoration = "none"
+                checkbox.removeAttribute("checked");
+            }
+              saveData();
+        };
+
+        //delete click
+        delbtn.onclick = function ()
+        {
+            listitem.remove();    //delete the task
+            saveData()
+        };
+
+        //add everything
+        listitem.appendChild(checkbox)
+        listitem.appendChild(span)
+        listitem.appendChild(delbtn)
+        ol.appendChild(listitem)
+
+        input.value = ""
+        input.focus()
+
+        saveData();
+    }
+
+    //save function
+    function saveData()
+    {
+        localStorage.setItem("tasks", ol.innerHTML);
+    }
+
+    // Loads item records
+    window.onload = function ()
+    {
+        ol.innerHTML = localStorage.getItem("tasks") || "";
+
+        var items = document.querySelectorAll("li");
+
+        items.forEach(function (listitem) {
+            var checkbox = listitem.querySelector("input");
+            var delbtn = listitem.querySelector("button");
+
+            checkbox.onclick = function () {
+                if (checkbox.checked) {
+                    listitem.style.textDecoration = "line-through";
+                    checkbox.setAttribute("checked", "true");
+                }
+                else
+                {
+                    listitem.style.textDecoration = "none";
+                    checkbox.removeAttribute("checked");
+                }
+                saveData();
+            };
+
+            delbtn.onclick = function () {
+                listitem.remove();
+                saveData();
+            };
+
+            // apply strike if already checked
+            if (checkbox.hasAttribute("checked")) {
+                checkbox.checked = true;  
+                listitem.style.textDecoration = "line-through";
+            }
+        });
+
+    };
+
+    //Event fire once you click enter it will get added
+    input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            add();
+        }
+    });
+
+</script>
+
+
